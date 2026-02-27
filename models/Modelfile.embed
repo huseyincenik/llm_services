@@ -1,0 +1,4 @@
+# Modelfile for Embedding alias
+# chatbot_ui "Qwen/Qwen3-Embedding-0.6B" model adıyla istek atar.
+# Bu Modelfile, Ollama'ya "qwen3-embedding:0.6b"i o isimle sun demek için kullanılır.
+FROM nomic-embed-text

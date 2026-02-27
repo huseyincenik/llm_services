@@ -1,0 +1,66 @@
+# llm-services/docker-compose.yml
+#
+# Ana projeden BAGIMSIZ calisir.
+# Baslatmak icin: docker compose up -d
+#
+# Bu dosya iki Ollama container baslatir:
+#   westaco-chatbot-vllm       -> LLM (port 9292)
+#   westaco-chatbot-vllm-embed -> Embedding (port 9290)
+
+services:
+
+  westaco-chatbot-vllm:
+    image: ollama/ollama:latest
+    container_name: westaco-chatbot-vllm
+    ports:
+      - "9292:9292"
+    volumes:
+      - ollama_llm_data:/root/.ollama
+      - ./models:/models:ro
+      - ./scripts:/scripts:ro
+    environment:
+      - OLLAMA_HOST=0.0.0.0:9292
+      - OLLAMA_KEEP_ALIVE=-1
+    entrypoint: ["/bin/sh", "/scripts/start-llm.sh"]
+    networks:
+      - westaco-chatbot-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "ollama list 2>/dev/null | grep -q 'qwen2.5:3b' || exit 1"]
+      interval: 30s
+      start_period: 300s
+      timeout: 15s
+      retries: 10
+
+  westaco-chatbot-vllm-embed:
+    image: ollama/ollama:latest
+    container_name: westaco-chatbot-vllm-embed
+    ports:
+      - "9290:9290"
+    volumes:
+      - ollama_embed_data:/root/.ollama
+      - ./models:/models:ro
+      - ./scripts:/scripts:ro
+    environment:
+      - OLLAMA_HOST=0.0.0.0:9290
+      - OLLAMA_KEEP_ALIVE=-1
+    entrypoint: ["/bin/sh", "/scripts/start-embed.sh"]
+    networks:
+      - westaco-chatbot-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "ollama list 2>/dev/null | grep -q 'Qwen' || exit 1"]
+      interval: 30s
+      start_period: 120s
+      timeout: 15s
+      retries: 10
+
+volumes:
+  ollama_llm_data:
+    name: ollama_llm_data
+  ollama_embed_data:
+    name: ollama_embed_data
+
+networks:
+  westaco-chatbot-network:
+    external: true

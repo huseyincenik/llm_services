@@ -1,0 +1,4 @@
+# Modelfile for LLM alias
+# chatbot_ui "AlphaGaO/Qwen3-14B-GPTQ" model adıyla istek atar.
+# Bu Modelfile, Ollama'ya "qwen3:14b"i o isimle sun demek için kullanılır.
+FROM qwen2.5:3b
