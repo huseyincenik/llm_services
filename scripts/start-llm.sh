@@ -1,5 +1,5 @@
 #!/bin/sh
-# LLM service startup: starts Ollama and pulls qwen2.5:3b.
+# LLM service startup: starts Ollama and pulls qwen3:14b.
 
 set -e
 
@@ -15,17 +15,26 @@ done
 echo ">>> Ollama is ready."
 
 # Pull model only if not already present
-if ollama list 2>/dev/null | grep -q "qwen2.5:3b"; then
-  echo ">>> qwen2.5:3b already installed, skipping."
+if ollama list 2>/dev/null | grep -q "qwen3:14b"; then
+  echo ">>> qwen3:14b already installed, skipping."
 else
-  echo ">>> Pulling qwen2.5:3b (~1.9GB, this may take a while)..."
-  ollama pull qwen2.5:3b
-  echo ">>> qwen2.5:3b downloaded."
+  echo ">>> Pulling qwen3:14b (~9GB, this may take a while)..."
+  ollama pull qwen3:14b
+  echo ">>> qwen3:14b downloaded."
+fi
+
+# Create alias: chatbot sends requests with model name "AlphaGaO/Qwen3-14B-GPTQ"
+if ollama list 2>/dev/null | grep -q "AlphaGaO/Qwen3-14B-GPTQ"; then
+  echo ">>> Alias AlphaGaO/Qwen3-14B-GPTQ already exists."
+else
+  echo ">>> Creating alias: AlphaGaO/Qwen3-14B-GPTQ -> qwen3:14b"
+  ollama create AlphaGaO/Qwen3-14B-GPTQ -f /models/Modelfile.llm
+  echo ">>> Alias created."
 fi
 
 # Pre-warm the model so first request isn't slow
-echo ">>> Pre-warming qwen2.5:3b into memory..."
-echo "warmup" | ollama run qwen2.5:3b > /dev/null 2>&1 && echo ">>> qwen2.5:3b is warm." || echo ">>> Warm-up failed (non-fatal)."
+echo ">>> Pre-warming qwen3:14b into memory..."
+echo "warmup" | ollama run AlphaGaO/Qwen3-14B-GPTQ > /dev/null 2>&1 && echo ">>> qwen3:14b is warm." || echo ">>> Warm-up failed (non-fatal)."
 
 echo ">>> LLM service ready at http://westaco-chatbot-vllm:9292"
 wait $SERVER_PID

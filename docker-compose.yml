@@ -26,7 +26,7 @@ services:
       - westaco-chatbot-network
     restart: unless-stopped
     healthcheck:
-      test: ["CMD-SHELL", "ollama list 2>/dev/null | grep -q 'qwen2.5:3b' || exit 1"]
+      test: ["CMD-SHELL", "ollama list 2>/dev/null | grep -q 'qwen3:14b' || exit 1"]
       interval: 30s
       start_period: 300s
       timeout: 15s
